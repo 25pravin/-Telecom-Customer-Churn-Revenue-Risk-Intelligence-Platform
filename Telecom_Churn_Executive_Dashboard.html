@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Telecom Churn &amp; Revenue Risk Intelligence — Executive Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0B1626;
+  --bg-alt:#08111D;
+  --panel:#132542;
+  --panel-hi:#1A2F52;
+  --border:#243C60;
+  --border-soft:#1C304F;
+  --text:#EAF1FB;
+  --text-dim:#8CA0C0;
+  --text-faint:#5E7092;
+  --cyan:#3FD0E8;
+  --teal:#2CD9A8;
+  --amber:#F4AE3D;
+  --rose:#F35C74;
+  --violet:#9B8CFB;
+  --radius:14px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:
+    radial-gradient(1100px 500px at 15% -10%, rgba(63,208,232,0.10), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, rgba(155,140,251,0.08), transparent 55%),
+    var(--bg);
+  color:var(--text);
+  font-family:'IBM Plex Sans', sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1320px;margin:0 auto;padding:28px 28px 80px;}
+
+/* ---------- Header ---------- */
+.header{
+  display:flex;justify-content:space-between;align-items:flex-end;
+  gap:24px;flex-wrap:wrap;
+  padding-bottom:22px;border-bottom:1px solid var(--border-soft);margin-bottom:26px;
+}
+.brand{display:flex;align-items:center;gap:14px;}
+.signal{display:flex;align-items:flex-end;gap:3px;height:26px;}
+.signal i{display:block;width:5px;background:linear-gradient(180deg,var(--cyan),var(--teal));border-radius:2px;animation:pulse 2.6s ease-in-out infinite;}
+.signal i:nth-child(1){height:8px;animation-delay:0s;}
+.signal i:nth-child(2){height:14px;animation-delay:.15s;}
+.signal i:nth-child(3){height:20px;animation-delay:.3s;}
+.signal i:nth-child(4){height:26px;animation-delay:.45s;}
+@keyframes pulse{0%,100%{opacity:.55;}50%{opacity:1;}}
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;color:var(--cyan);text-transform:uppercase;margin:0 0 6px;}
+.title{font-family:'Space Grotesk',sans-serif;font-size:29px;font-weight:700;margin:0;line-height:1.15;letter-spacing:-.01em;}
+.subtitle{color:var(--text-dim);font-size:13.5px;margin-top:6px;max-width:640px;line-height:1.5;}
+.stamp{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-faint);text-align:right;line-height:1.7;}
+.stamp b{color:var(--teal);font-weight:600;}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--teal);margin-right:6px;box-shadow:0 0 8px var(--teal);}
+
+/* ---------- Section labels ---------- */
+.section-label{
+  font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--text-faint);margin:38px 0 14px;display:flex;align-items:center;gap:10px;
+}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border-soft);}
+.section-title{font-family:'Space Grotesk',sans-serif;font-size:19px;font-weight:600;margin:0 0 4px;}
+.section-desc{color:var(--text-dim);font-size:13px;margin:0 0 16px;max-width:760px;}
+
+/* ---------- KPI strip ---------- */
+.kpi-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;}
+.kpi{
+  background:linear-gradient(155deg,var(--panel-hi),var(--panel));
+  border:1px solid var(--border-soft);border-radius:var(--radius);
+  padding:16px 16px 14px;position:relative;overflow:hidden;
+}
+.kpi::before{content:'';position:absolute;top:0;left:0;width:100%;height:2px;background:var(--accent,var(--cyan));}
+.kpi .label{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-dim);font-family:'IBM Plex Mono',monospace;}
+.kpi .value{font-family:'Space Grotesk',sans-serif;font-size:25px;font-weight:700;margin-top:8px;letter-spacing:-.01em;}
+.kpi .sub{font-size:11.5px;color:var(--text-faint);margin-top:5px;}
+.kpi .sub.up{color:var(--teal);}
+.kpi .sub.down{color:var(--rose);}
+
+/* ---------- Panels / cards ---------- */
+.grid-2{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;}
+.grid-2-eq{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.panel{
+  background:var(--panel);border:1px solid var(--border-soft);border-radius:var(--radius);
+  padding:20px;
+}
+.panel h3{font-family:'Space Grotesk',sans-serif;font-size:15.5px;margin:0 0 3px;font-weight:600;}
+.panel .panel-desc{font-size:12px;color:var(--text-dim);margin:0 0 14px;}
+.chart-box{position:relative;height:260px;}
+.chart-box.tall{height:300px;}
+.chart-box.short{height:210px;}
+.svg-chart{width:100%;height:100%;}
+.svg-chart svg{width:100%;height:100%;overflow:visible;font-family:'IBM Plex Mono',monospace;}
+.svg-chart .cat-label{fill:#8CA0C0;font-size:10.5px;}
+.svg-chart .val-label{fill:#EAF1FB;font-size:11px;font-weight:600;}
+.svg-chart .axis-line{stroke:#243C60;stroke-width:1;}
+.svg-chart .grid-line{stroke:rgba(36,60,96,0.5);stroke-width:1;}
+.svg-tooltip{position:absolute;pointer-events:none;background:#0A1420;border:1px solid #3FD0E8;border-radius:8px;padding:6px 10px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:#EAF1FB;white-space:nowrap;opacity:0;transition:opacity .1s;z-index:10;box-shadow:0 4px 14px rgba(0,0,0,0.4);}
+.donut-legend{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;margin-top:10px;font-size:11.5px;}
+.donut-legend .item{display:flex;align-items:center;gap:6px;color:#8CA0C0;}
+.donut-legend .sw{width:9px;height:9px;border-radius:50%;display:inline-block;}
+
+/* ---------- Legend chips ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.chip{font-family:'IBM Plex Mono',monospace;font-size:10.5px;padding:4px 9px;border-radius:20px;border:1px solid var(--border-soft);color:var(--text-dim);display:flex;align-items:center;gap:6px;}
+.chip i{width:7px;height:7px;border-radius:50%;display:inline-block;}
+
+/* ---------- Tables ---------- */
+table{width:100%;border-collapse:collapse;font-size:12.5px;}
+th{text-align:left;color:var(--text-faint);font-weight:500;font-family:'IBM Plex Mono',monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;padding:8px 10px;border-bottom:1px solid var(--border-soft);}
+td{padding:9px 10px;border-bottom:1px solid rgba(36,60,96,0.4);color:var(--text);}
+tr:last-child td{border-bottom:none;}
+td.num,th.num{text-align:right;font-family:'IBM Plex Mono',monospace;}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10.5px;font-family:'IBM Plex Mono',monospace;font-weight:600;}
+.badge.best{background:rgba(44,217,168,0.15);color:var(--teal);border:1px solid rgba(44,217,168,0.35);}
+
+/* ---------- Segment bars ---------- */
+.seg-row{margin-bottom:14px;}
+.seg-row .top{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px;}
+.seg-row .top .name{font-weight:500;}
+.seg-row .top .val{font-family:'IBM Plex Mono',monospace;color:var(--text-dim);font-size:11.5px;}
+.seg-track{height:8px;border-radius:5px;background:var(--border-soft);overflow:hidden;}
+.seg-fill{height:100%;border-radius:5px;}
+
+/* ---------- ROI Simulator (signature element) ---------- */
+.simulator{
+  background:
+    linear-gradient(155deg, rgba(63,208,232,0.08), rgba(155,140,251,0.05)),
+    var(--panel);
+  border:1px solid rgba(63,208,232,0.28);
+  border-radius:18px;padding:28px;position:relative;overflow:hidden;
+}
+.simulator::before{content:'';position:absolute;inset:0;background:
+  repeating-linear-gradient(90deg, rgba(63,208,232,0.035) 0px, rgba(63,208,232,0.035) 1px, transparent 1px, transparent 46px);
+  pointer-events:none;}
+.sim-head{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;margin-bottom:22px;position:relative;}
+.sim-head h3{font-family:'Space Grotesk',sans-serif;font-size:19px;margin:0 0 4px;}
+.sim-head p{color:var(--text-dim);font-size:13px;max-width:520px;margin:0;line-height:1.5;}
+.sim-badge{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--amber);border:1px solid rgba(244,174,61,0.4);background:rgba(244,174,61,0.08);padding:5px 12px;border-radius:20px;white-space:nowrap;}
+.sim-body{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;position:relative;}
+.slider-block{display:flex;flex-direction:column;justify-content:center;}
+.slider-label{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;}
+.slider-label .lbl{font-size:12.5px;color:var(--text-dim);font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.06em;}
+.slider-label .pct{font-family:'Space Grotesk',sans-serif;font-size:34px;font-weight:700;color:var(--cyan);}
+input[type=range]{
+  -webkit-appearance:none;width:100%;height:6px;border-radius:4px;
+  background:linear-gradient(90deg, var(--cyan), var(--teal) var(--fillpct,50%), var(--border-soft) var(--fillpct,50%));
+  outline:none;margin:10px 0 6px;
+}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--text);border:4px solid var(--cyan);cursor:pointer;box-shadow:0 0 0 6px rgba(63,208,232,0.15);}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--text);border:4px solid var(--cyan);cursor:pointer;}
+.range-ticks{display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text-faint);}
+.sim-note{margin-top:18px;font-size:11.5px;color:var(--text-faint);line-height:1.6;border-top:1px solid var(--border-soft);padding-top:14px;}
+.sim-note b{color:var(--text-dim);}
+.sim-outputs{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:center;}
+.sim-out{background:var(--bg-alt);border:1px solid var(--border-soft);border-radius:12px;padding:14px 16px;}
+.sim-out .lbl{font-size:10.5px;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--text-faint);}
+.sim-out .val{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;margin-top:6px;}
+.sim-out.full{grid-column:1 / -1;display:flex;justify-content:space-between;align-items:center;}
+.sim-out.full .val{font-size:28px;color:var(--teal);}
+.risk-tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px;position:relative;}
+.tier{border-radius:10px;padding:12px 14px;border:1px solid var(--border-soft);background:var(--bg-alt);}
+.tier .n{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;}
+.tier .t{font-size:10.5px;color:var(--text-faint);font-family:'IBM Plex Mono',monospace;text-transform:uppercase;margin-top:2px;}
+.tier .exp{font-size:11px;color:var(--text-dim);margin-top:6px;}
+.tier.low{border-left:3px solid var(--teal);}
+.tier.med{border-left:3px solid var(--amber);}
+.tier.high{border-left:3px solid var(--rose);}
+
+/* ---------- Findings ---------- */
+.findings{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.finding{background:var(--panel);border:1px solid var(--border-soft);border-radius:var(--radius);padding:17px;}
+.finding .k{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--text-faint);text-transform:uppercase;letter-spacing:.06em;}
+.finding p{font-size:13px;margin:8px 0 0;line-height:1.55;color:var(--text-dim);}
+.finding p b{color:var(--text);}
+
+/* ---------- Footer ---------- */
+.footer{margin-top:46px;padding-top:20px;border-top:1px solid var(--border-soft);display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;color:var(--text-faint);font-size:11.5px;font-family:'IBM Plex Mono',monospace;}
+
+@media (max-width:1080px){
+  .kpi-grid{grid-template-columns:repeat(3,1fr);}
+  .grid-2,.grid-2-eq,.grid-3{grid-template-columns:1fr;}
+  .sim-body{grid-template-columns:1fr;}
+  .findings{grid-template-columns:1fr;}
+}
+@media (max-width:640px){
+  .kpi-grid{grid-template-columns:repeat(2,1fr);}
+  .header{flex-direction:column;align-items:flex-start;}
+  .stamp{text-align:left;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="brand">
+      <div class="signal"><i></i><i></i><i></i><i></i></div>
+      <div>
+        <p class="eyebrow">Executive Dashboard · ML Model Output, Translated</p>
+        <h1 class="title">Telecom Churn &amp; Revenue Risk Intelligence</h1>
+        <p class="subtitle">A decision-ready view of who is leaving, what it costs, and where a retention budget earns the most back — built from the underlying churn model so no SQL or Python is required to act on it.</p>
+      </div>
+    </div>
+    <div class="stamp">
+      <div><span class="dot"></span>Model: <b>XGBoost</b> · ROC-AUC <b>0.973</b></div>
+      <div>Base population: <b>7,043</b> customers</div>
+      <div>Scope: <b>California</b> telecom subscriber base</div>
+    </div>
+  </div>
+
+  <!-- KPI STRIP -->
+  <div class="section-label">01 · Headline KPIs</div>
+  <div class="kpi-grid">
+    <div class="kpi" style="--accent:var(--cyan)">
+      <div class="label">Total Customers</div>
+      <div class="value">7,043</div>
+      <div class="sub">Active + churned base</div>
+    </div>
+    <div class="kpi" style="--accent:var(--rose)">
+      <div class="label">Churn Rate</div>
+      <div class="value">26.54%</div>
+      <div class="sub down">1,869 customers lost</div>
+    </div>
+    <div class="kpi" style="--accent:var(--teal)">
+      <div class="label">Total Revenue</div>
+      <div class="value">$16.06M</div>
+      <div class="sub">Trailing book of business</div>
+    </div>
+    <div class="kpi" style="--accent:var(--rose)">
+      <div class="label">Revenue Lost to Churn</div>
+      <div class="value">$2.86M</div>
+      <div class="sub down">17.8% of total revenue</div>
+    </div>
+    <div class="kpi" style="--accent:var(--violet)">
+      <div class="label">Avg. Customer CLTV</div>
+      <div class="value">$4,400</div>
+      <div class="sub">Churned avg: $4,149</div>
+    </div>
+    <div class="kpi" style="--accent:var(--amber)">
+      <div class="label">High-Risk Customers</div>
+      <div class="value">376</div>
+      <div class="sub">Model-flagged, action-ready</div>
+    </div>
+  </div>
+
+  <!-- CHURN DRIVERS -->
+  <div class="section-label">02 · Where Churn Concentrates</div>
+  <div class="section-title">Contract terms and payment method are the two biggest churn levers</div>
+  <p class="section-desc">Customers with no lock-in and no autopay leave at roughly 15x the rate of committed, automated customers — this is the fastest place to intervene operationally.</p>
+  <div class="grid-2-eq">
+    <div class="panel">
+      <h3>Churn Rate by Contract Type</h3>
+      <p class="panel-desc">Month-to-month customers churn at 42.7% vs. 2.8% on two-year contracts.</p>
+      <div class="chart-box"><div id="chartContract" class="svg-chart"></div></div>
+    </div>
+    <div class="panel">
+      <h3>Churn Rate by Payment Method</h3>
+      <p class="panel-desc">Electronic check is the single highest-churn payment method by a wide margin.</p>
+      <div class="chart-box"><div id="chartPayment" class="svg-chart"></div></div>
+    </div>
+  </div>
+
+  <!-- REVENUE EXPOSURE -->
+  <div class="section-label">03 · Revenue Exposure</div>
+  <div class="section-title">$2.86M in lost revenue traces back to a short list of root causes</div>
+  <p class="section-desc">Ranking churn reasons by dollars lost — not just headcount — surfaces where competitive and service failures are costing the most.</p>
+  <div class="grid-2">
+    <div class="panel">
+      <h3>Revenue Lost by Churn Reason (Top 10)</h3>
+      <p class="panel-desc">Competitive displacement (speed, data, offers, devices) accounts for the largest single bloc of lost revenue.</p>
+      <div class="chart-box tall"><div id="chartReasons" class="svg-chart"></div></div>
+    </div>
+    <div class="panel">
+      <h3>Revenue Lost by Segment</h3>
+      <p class="panel-desc">Split by contract and payment method — same underlying dollars, two operational levers.</p>
+      <table>
+        <thead><tr><th>Contract</th><th class="num">Churned</th><th class="num">Revenue Lost</th></tr></thead>
+        <tbody>
+          <tr><td>Month-to-month</td><td class="num">1,655</td><td class="num">$1,927,182</td></tr>
+          <tr><td>One year</td><td class="num">166</td><td class="num">$674,991</td></tr>
+          <tr><td>Two year</td><td class="num">48</td><td class="num">$260,753</td></tr>
+        </tbody>
+      </table>
+      <div style="height:14px"></div>
+      <table>
+        <thead><tr><th>Payment Method</th><th class="num">Churned</th><th class="num">Revenue Lost</th></tr></thead>
+        <tbody>
+          <tr><td>Electronic check</td><td class="num">1,071</td><td class="num">$1,567,576</td></tr>
+          <tr><td>Bank transfer (auto)</td><td class="num">258</td><td class="num">$585,612</td></tr>
+          <tr><td>Credit card (auto)</td><td class="num">232</td><td class="num">$545,260</td></tr>
+          <tr><td>Mailed check</td><td class="num">308</td><td class="num">$164,479</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SEGMENTATION -->
+  <div class="section-label">04 · Customer Segmentation</div>
+  <div class="section-title">Five strategic segments, built from tenure, spend, CLTV and risk score</div>
+  <p class="section-desc">"At-Risk High Value" is the priority segment: fewer customers, but the highest CLTV of any at-risk group — losing them is disproportionately expensive.</p>
+  <div class="grid-2">
+    <div class="panel">
+      <h3>Segment Composition</h3>
+      <p class="panel-desc">Share of the 7,043-customer base by strategic segment.</p>
+      <div class="chart-box tall"><div id="chartSegments" class="svg-chart"></div></div>
+    </div>
+    <div class="panel">
+      <h3>Monthly Revenue &amp; CLTV by Segment</h3>
+      <p class="panel-desc">Bar length = share of monthly revenue. Figure on the right = average CLTV.</p>
+      <div id="segBars"></div>
+    </div>
+  </div>
+
+  <!-- COHORT -->
+  <div class="section-label">05 · Lifecycle &amp; Retention</div>
+  <div class="section-title">Retention compounds — the first 12 months decide the outcome</div>
+  <p class="section-desc">Customers who make it past the "New" cohort become dramatically stickier. Retention jumps from 52% to 90% between the newest and most tenured cohorts.</p>
+  <div class="grid-2-eq">
+    <div class="panel">
+      <h3>Retention Rate by Tenure Cohort</h3>
+      <p class="panel-desc">New: 0–12mo · Early: 13–24mo · Mid-Term: 25–48mo · Loyal: 49mo+</p>
+      <div class="chart-box"><div id="chartCohort" class="svg-chart"></div></div>
+    </div>
+    <div class="panel">
+      <h3>Revenue at Risk by Cohort</h3>
+      <p class="panel-desc">Monthly revenue currently sitting with customers who ultimately churn, by cohort.</p>
+      <div class="chart-box"><div id="chartCohortRevenue" class="svg-chart"></div></div>
+    </div>
+  </div>
+
+  <!-- MODEL -->
+  <div class="section-label">06 · Model Behind the Numbers</div>
+  <div class="section-title">Prediction quality, in plain terms</div>
+  <p class="section-desc">Three models were evaluated; XGBoost was selected for production scoring. In practice: of every 100 customers the model flags as high-risk, roughly 79 genuinely churn — and it catches 89% of all actual churners.</p>
+  <div class="grid-2">
+    <div class="panel">
+      <h3>Model Comparison</h3>
+      <table>
+        <thead><tr><th>Model</th><th class="num">Accuracy</th><th class="num">Precision</th><th class="num">Recall</th><th class="num">F1</th><th class="num">ROC-AUC</th></tr></thead>
+        <tbody>
+          <tr><td>Logistic Regression</td><td class="num">90.2%</td><td class="num">76.3%</td><td class="num">91.6%</td><td class="num">0.833</td><td class="num">0.971</td></tr>
+          <tr><td>Random Forest</td><td class="num">89.3%</td><td class="num">86.3%</td><td class="num">71.0%</td><td class="num">0.779</td><td class="num">0.947</td></tr>
+          <tr><td>XGBoost <span class="badge best">Selected</span></td><td class="num">91.8%</td><td class="num">81.5%</td><td class="num">89.4%</td><td class="num">0.852</td><td class="num">0.974</td></tr>
+        </tbody>
+      </table>
+      <div class="sim-note" style="margin-top:16px;border-top:none;padding-top:0;">
+        <b>Reading this:</b> Precision = of the customers flagged as churn-risk, how many actually churn. Recall = of all customers who actually churn, how many the model catches. XGBoost gives the best balance of both, which is why it drives the risk scores below.
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Test-Set Classification Report</h3>
+      <p class="panel-desc">Evaluated on 1,409 held-out customers the model never saw during training.</p>
+      <table>
+        <thead><tr><th>Outcome</th><th class="num">Precision</th><th class="num">Recall</th><th class="num">F1</th><th class="num">Customers</th></tr></thead>
+        <tbody>
+          <tr><td>Stayed</td><td class="num">96%</td><td class="num">91%</td><td class="num">0.94</td><td class="num">1,035</td></tr>
+          <tr><td>Churned</td><td class="num">79%</td><td class="num">89%</td><td class="num">0.84</td><td class="num">374</td></tr>
+        </tbody>
+      </table>
+      <div class="chart-box short" style="margin-top:16px;"><div id="chartRisk" class="svg-chart"></div></div>
+    </div>
+  </div>
+
+  <!-- ROI SIMULATOR (SIGNATURE) -->
+  <div class="section-label">07 · Retention ROI Simulator</div>
+  <div class="simulator">
+    <div class="sim-head">
+      <div>
+        <h3>What-If: Revenue Saved Simulator</h3>
+        <p>376 high-risk customers currently represent <b style="color:var(--text)">$26,019</b> in monthly revenue exposure. Drag the slider to model a retention campaign and see the payback in real time. Campaign cost is modeled at 25% of revenue saved.</p>
+      </div>
+      <div class="sim-badge">Live model · adjust and recalculate</div>
+    </div>
+    <div class="sim-body">
+      <div class="slider-block">
+        <div class="slider-label">
+          <span class="lbl">Target Retention Rate</span>
+          <span class="pct" id="pctLabel">30%</span>
+        </div>
+        <input type="range" id="roiSlider" min="0" max="100" step="1" value="30" style="--fillpct:30%">
+        <div class="range-ticks"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+
+        <div class="risk-tiers">
+          <div class="tier low"><div class="n">936</div><div class="t">Low Risk</div><div class="exp">$1,678 exposure</div></div>
+          <div class="tier med"><div class="n">97</div><div class="t">Medium Risk</div><div class="exp">$3,353 exposure</div></div>
+          <div class="tier high"><div class="n">376</div><div class="t">High Risk</div><div class="exp">$26,019 exposure</div></div>
+        </div>
+        <div class="sim-note">
+          <b>Note:</b> figures shown are monthly. High-risk customers are those the XGBoost model scores above the retention-priority threshold, ranked by revenue at risk (probability of churn × monthly spend).
+        </div>
+      </div>
+      <div class="sim-outputs">
+        <div class="sim-out">
+          <div class="lbl">Revenue Saved / mo</div>
+          <div class="val" id="outSaved" style="color:var(--cyan);">$7,806</div>
+        </div>
+        <div class="sim-out">
+          <div class="lbl">Campaign Cost / mo</div>
+          <div class="val" id="outCost" style="color:var(--amber);">$1,951</div>
+        </div>
+        <div class="sim-out full">
+          <div><div class="lbl">Net Gain / mo</div><div class="val" id="outNet">$5,854</div></div>
+          <div style="text-align:right"><div class="lbl">Annualized Net Gain</div><div class="val" id="outNetYear" style="color:var(--text);font-size:20px;">$70,251</div></div>
+        </div>
+        <div class="sim-out full" style="grid-column:1/-1;">
+          <div style="width:100%;">
+            <div class="lbl" style="margin-bottom:8px;">Net Gain Across Retention Scenarios</div>
+            <div class="chart-box short"><div id="chartROI" class="svg-chart"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FINDINGS -->
+  <div class="section-label">08 · Executive Takeaways</div>
+  <div class="findings">
+    <div class="finding">
+      <div class="k">Priority Action</div>
+      <p><b>Target month-to-month, electronic-check payers first.</b> This overlapping group drives the majority of both churn volume and revenue loss, and is the easiest cohort to move onto autopay or a term contract.</p>
+    </div>
+    <div class="finding">
+      <div class="k">Highest-Value Risk</div>
+      <p><b>"At-Risk High Value" customers (848 people) carry the 2nd-highest CLTV of any segment ($5,347).</b> Losing them costs disproportionately more than their headcount suggests — protect this list specifically, not just the largest segment.</p>
+    </div>
+    <div class="finding">
+      <div class="k">Retention Economics</div>
+      <p><b>Even a 30% save rate on the top 376 flagged accounts nets ~$5,854/month</b> after campaign cost — a ~4x return. The simulator above lets you find the break-even point for any planned campaign budget.</p>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div>Source: Telco Customer Churn dataset (7,043 records) · Feature engineering + XGBoost classifier · SHAP-explained risk scoring</div>
+    <div>Built for non-technical stakeholders — no SQL / Python required to read or act on this view</div>
+  </div>
+
+</div>
+
+<script>
+/* ============ Lightweight SVG chart toolkit (no external deps) ============ */
+const NS = 'http://www.w3.org/2000/svg';
+const COLORS = { cyan:'#3FD0E8', teal:'#2CD9A8', amber:'#F4AE3D', rose:'#F35C74', violet:'#9B8CFB', text:'#EAF1FB', dim:'#8CA0C0' };
+
+function el(tag, attrs){
+  const e = document.createElementNS(NS, tag);
+  for(const k in attrs) e.setAttribute(k, attrs[k]);
+  return e;
+}
+function fmtMoney(n){ return '$' + Math.round(n).toLocaleString(); }
+function fmtMoneyShort(n){ return '$' + (n>=1000 ? Math.round(n/1000)+'k' : Math.round(n)); }
+
+function makeTooltip(container){
+  const tip = document.createElement('div');
+  tip.className = 'svg-tooltip';
+  container.style.position = 'relative';
+  container.appendChild(tip);
+  return tip;
+}
+function showTip(tip, container, evt, text){
+  tip.textContent = text;
+  tip.style.opacity = '1';
+  const rect = container.getBoundingClientRect();
+  let x = evt.clientX - rect.left + 12;
+  let y = evt.clientY - rect.top - 10;
+  tip.style.left = x + 'px';
+  tip.style.top = y + 'px';
+}
+function hideTip(tip){ tip.style.opacity = '0'; }
+
+/* Vertical bar chart */
+function barChartV(id, {labels, values, colors, suffix='', money=false, maxOverride=null}){
+  const container = document.getElementById(id);
+  const W = 560, H = 240;
+  const padL = 8, padR = 8, padT = 26, padB = 30;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const max = maxOverride || Math.max(...values) * 1.15;
+  const svg = el('svg', {viewBox:`0 0 ${W} ${H}`, preserveAspectRatio:'xMidYMid meet'});
+  const tip = makeTooltip(container);
+
+  // gridlines
+  for(let i=0;i<=4;i++){
+    const y = padT + plotH - (plotH*i/4);
+    svg.appendChild(el('line', {x1:padL, x2:W-padR, y1:y, y2:y, class:'grid-line'}));
+  }
+
+  const n = values.length;
+  const gap = plotW / n * 0.32;
+  const bw = (plotW / n) - gap;
+  values.forEach((v,i)=>{
+    const x = padL + i*(plotW/n) + gap/2;
+    const bh = (v/max) * plotH;
+    const y = padT + plotH - bh;
+    const rect = el('rect', {x, y, width:bw, height:Math.max(bh,2), rx:5, fill: colors[i % colors.length]});
+    rect.style.cursor='pointer';
+    rect.addEventListener('mousemove', e=>showTip(tip, container, e, labels[i] + ': ' + (money? fmtMoney(v): v+suffix)));
+    rect.addEventListener('mouseleave', ()=>hideTip(tip));
+    svg.appendChild(rect);
+    const vt = el('text', {x:x+bw/2, y:y-8, 'text-anchor':'middle', class:'val-label'});
+    vt.textContent = money ? fmtMoneyShort(v) : v+suffix;
+    svg.appendChild(vt);
+    const lt = el('text', {x:x+bw/2, y:H-10, 'text-anchor':'middle', class:'cat-label'});
+    // wrap long labels
+    lt.textContent = labels[i];
+    svg.appendChild(lt);
+  });
+  svg.appendChild(el('line', {x1:padL, x2:W-padR, y1:padT+plotH, y2:padT+plotH, class:'axis-line'}));
+  container.appendChild(svg);
+}
+
+/* Horizontal bar chart */
+function barChartH(id, {labels, values, colors, suffix='', money=false, maxOverride=null, labelWidth=150}){
+  const container = document.getElementById(id);
+  const n = values.length;
+  const rowH = 28;
+  const W = 560, H = n*rowH + 20;
+  const padL = labelWidth, padR = 60, padT = 10;
+  const plotW = W - padL - padR;
+  const max = maxOverride || Math.max(...values) * 1.1;
+  const svg = el('svg', {viewBox:`0 0 ${W} ${H}`, preserveAspectRatio:'xMidYMid meet'});
+  const tip = makeTooltip(container);
+
+  values.forEach((v,i)=>{
+    const y = padT + i*rowH;
+    const bh = rowH*0.55;
+    const bw = (v/max) * plotW;
+    const lt = el('text', {x:padL-10, y:y+bh/2+4, 'text-anchor':'end', class:'cat-label'});
+    lt.textContent = labels[i];
+    svg.appendChild(lt);
+    const rect = el('rect', {x:padL, y, width:Math.max(bw,2), height:bh, rx:5, fill:colors[i % colors.length]});
+    rect.style.cursor='pointer';
+    rect.addEventListener('mousemove', e=>showTip(tip, container, e, labels[i] + ': ' + (money? fmtMoney(v): v+suffix)));
+    rect.addEventListener('mouseleave', ()=>hideTip(tip));
+    svg.appendChild(rect);
+    const vt = el('text', {x:padL+bw+8, y:y+bh/2+4, class:'val-label'});
+    vt.textContent = money ? fmtMoneyShort(v) : v+suffix;
+    svg.appendChild(vt);
+  });
+  container.appendChild(svg);
+}
+
+/* Line / area chart */
+function lineChart(id, {labels, values, color, suffix='', money=false, maxOverride=null}){
+  const container = document.getElementById(id);
+  const W = 560, H = 220;
+  const padL = 34, padR = 16, padT = 24, padB = 30;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const max = maxOverride || Math.max(...values) * 1.15;
+  const svg = el('svg', {viewBox:`0 0 ${W} ${H}`, preserveAspectRatio:'xMidYMid meet'});
+  const tip = makeTooltip(container);
+
+  for(let i=0;i<=4;i++){
+    const y = padT + plotH - (plotH*i/4);
+    svg.appendChild(el('line', {x1:padL, x2:W-padR, y1:y, y2:y, class:'grid-line'}));
+    const t = el('text', {x:padL-8, y:y+3, 'text-anchor':'end', class:'cat-label'});
+    t.textContent = Math.round(max*i/4) + (suffix==='%' ? '%' : '');
+    svg.appendChild(t);
+  }
+
+  const n = values.length;
+  const pts = values.map((v,i)=>{
+    const x = padL + (i/(n-1)) * plotW;
+    const y = padT + plotH - (v/max)*plotH;
+    return [x,y];
+  });
+
+  const areaId = 'grad_'+id;
+  const defs = el('defs',{});
+  const grad = el('linearGradient', {id:areaId, x1:'0', y1:'0', x2:'0', y2:'1'});
+  const s1 = el('stop', {offset:'0%','stop-color':color,'stop-opacity':'0.35'});
+  const s2 = el('stop', {offset:'100%','stop-color':color,'stop-opacity':'0.02'});
+  grad.appendChild(s1); grad.appendChild(s2); defs.appendChild(grad); svg.appendChild(defs);
+
+  const areaPath = 'M'+pts[0][0]+','+(padT+plotH)+' ' + pts.map(p=>'L'+p[0]+','+p[1]).join(' ') + ' L'+pts[n-1][0]+','+(padT+plotH)+' Z';
+  svg.appendChild(el('path', {d:areaPath, fill:`url(#${areaId})`, stroke:'none'}));
+
+  const linePath = 'M'+pts.map(p=>p[0]+','+p[1]).join(' L');
+  svg.appendChild(el('path', {d:linePath, fill:'none', stroke:color, 'stroke-width':2.75, 'stroke-linecap':'round', 'stroke-linejoin':'round'}));
+
+  pts.forEach((p,i)=>{
+    const c = el('circle', {cx:p[0], cy:p[1], r:5, fill:color, stroke:'#0B1626', 'stroke-width':2});
+    c.style.cursor='pointer';
+    c.addEventListener('mousemove', e=>showTip(tip, container, e, labels[i] + ': ' + (money? fmtMoney(values[i]) : values[i]+suffix)));
+    c.addEventListener('mouseleave', ()=>hideTip(tip));
+    svg.appendChild(c);
+    const lt = el('text', {x:p[0], y:H-8, 'text-anchor':'middle', class:'cat-label'});
+    lt.textContent = labels[i];
+    svg.appendChild(lt);
+  });
+  svg.appendChild(el('line', {x1:padL, x2:W-padR, y1:padT+plotH, y2:padT+plotH, class:'axis-line'}));
+  container.appendChild(svg);
+}
+
+/* Donut chart */
+function donutChart(id, {labels, values, colors, centerLabel, centerSub}){
+  const container = document.getElementById(id);
+  const total = values.reduce((a,b)=>a+b,0);
+  const W=260, H=260, cx=W/2, cy=H/2-14, r=88, sw=30;
+  const C = 2*Math.PI*r;
+  const svg = el('svg', {viewBox:`0 0 ${W} ${H+56}`, preserveAspectRatio:'xMidYMid meet'});
+  const tip = makeTooltip(container);
+  let offset = 0;
+  values.forEach((v,i)=>{
+    const frac = v/total;
+    const dash = frac*C;
+    const circle = el('circle', {
+      cx, cy, r, fill:'none', stroke:colors[i%colors.length], 'stroke-width':sw,
+      'stroke-dasharray': `${dash} ${C-dash}`,
+      'stroke-dashoffset': -offset,
+      transform:`rotate(-90 ${cx} ${cy})`
+    });
+    circle.style.cursor='pointer';
+    circle.addEventListener('mousemove', e=>showTip(tip, container, e, labels[i]+': '+v.toLocaleString()+' ('+(frac*100).toFixed(1)+'%)'));
+    circle.addEventListener('mouseleave', ()=>hideTip(tip));
+    svg.appendChild(circle);
+    offset += dash;
+  });
+  const ct = el('text', {x:cx, y:cy-4, 'text-anchor':'middle', class:'val-label'});
+  ct.setAttribute('style','font-family:Space Grotesk,sans-serif;font-size:22px;font-weight:700;');
+  ct.textContent = centerLabel;
+  svg.appendChild(ct);
+  const cs = el('text', {x:cx, y:cy+16, 'text-anchor':'middle', class:'cat-label'});
+  cs.textContent = centerSub;
+  svg.appendChild(cs);
+  container.appendChild(svg);
+
+  const legend = document.createElement('div');
+  legend.className = 'donut-legend';
+  labels.forEach((l,i)=>{
+    const item = document.createElement('div');
+    item.className = 'item';
+    item.innerHTML = `<span class="sw" style="background:${colors[i%colors.length]}"></span>${l} (${values[i].toLocaleString()})`;
+    legend.appendChild(item);
+  });
+  container.appendChild(legend);
+}
+
+/* ============ Build all charts with real notebook output ============ */
+const CYAN=COLORS.cyan, TEAL=COLORS.teal, AMBER=COLORS.amber, ROSE=COLORS.rose, VIOLET=COLORS.violet;
+
+barChartV('chartContract', {
+  labels:['Month-to-month','One year','Two year'],
+  values:[42.71, 11.27, 2.83],
+  colors:[ROSE, AMBER, TEAL],
+  suffix:'%', maxOverride:50
+});
+
+barChartH('chartPayment', {
+  labels:['Electronic check','Mailed check','Bank transfer (auto)','Credit card (auto)'],
+  values:[45.29, 19.11, 16.71, 15.24],
+  colors:[ROSE, AMBER, CYAN, TEAL],
+  suffix:'%', maxOverride:50, labelWidth:150
+});
+
+barChartH('chartReasons', {
+  labels:['Competitor: faster speeds','Support attitude','Competitor: more data','Service attitude',"Don't know",'Competitor: better offer','Product dissatisfaction','Competitor: better devices','Price too high','Network reliability'],
+  values:[318335, 294783, 273005, 214958, 208784, 198154, 185742, 182546, 149444, 142756],
+  colors:[CYAN,CYAN,CYAN,CYAN,CYAN,CYAN,CYAN,CYAN,CYAN,CYAN],
+  money:true, labelWidth:170
+});
+
+donutChart('chartSegments', {
+  labels:['Standard Customers','Champions','Loyal Customers','Low Value Risk','At-Risk High Value'],
+  values:[2490,1352,1321,1032,848],
+  colors:[CYAN, TEAL, VIOLET, AMBER, ROSE],
+  centerLabel:'7,043', centerSub:'customers'
+});
+
+lineChart('chartCohort', {
+  labels:['New','Early','Mid-Term','Loyal'],
+  values:[52.32, 71.29, 79.61, 90.49],
+  color: TEAL, suffix:'%', maxOverride:100
+});
+
+barChartV('chartCohortRevenue', {
+  labels:['New','Early','Mid-Term','Loyal'],
+  values:[68954, 23082, 27463, 19632],
+  colors:[ROSE, AMBER, CYAN, TEAL],
+  money:true
+});
+
+barChartH('chartRisk', {
+  labels:['Low','Medium','High'],
+  values:[936, 97, 376],
+  colors:[TEAL, AMBER, ROSE],
+  labelWidth:70
+});
+
+/* ROI net-gain curve across scenarios */
+const roiPcts = [10,20,30,40,50,60,70,80,90,100];
+const EXPOSURE = 26019.34;
+const roiNet = roiPcts.map(p => (EXPOSURE * p/100) * 0.75);
+lineChart('chartROI', {
+  labels: roiPcts.map(p=>p+'%'),
+  values: roiNet,
+  color: CYAN, money:true
+});
+
+/* Segment bars (custom two-metric list, unchanged) */
+const segData = [
+  {name:'Standard Customers', revenue:148011.00, cltv:3435.18, color:CYAN},
+  {name:'Champions', revenue:90204.25, cltv:5834.08, color:TEAL},
+  {name:'Loyal Customers', revenue:85241.50, cltv:4962.70, color:VIOLET},
+  {name:'Low Value Risk', revenue:71734.00, cltv:3352.54, color:AMBER},
+  {name:'At-Risk High Value', revenue:60925.85, cltv:5347.25, color:ROSE},
+];
+const maxRev = Math.max(...segData.map(s=>s.revenue));
+const segBarsEl = document.getElementById('segBars');
+segData.forEach(s=>{
+  const pct = (s.revenue/maxRev*100).toFixed(0);
+  const row = document.createElement('div');
+  row.className = 'seg-row';
+  row.innerHTML = `
+    <div class="top">
+      <span class="name">${s.name}</span>
+      <span class="val">$${Math.round(s.revenue).toLocaleString()}/mo · CLTV $${Math.round(s.cltv).toLocaleString()}</span>
+    </div>
+    <div class="seg-track"><div class="seg-fill" style="width:${pct}%; background:${s.color};"></div></div>
+  `;
+  segBarsEl.appendChild(row);
+});
+
+/* ROI Simulator interactivity */
+const slider = document.getElementById('roiSlider');
+const pctLabel = document.getElementById('pctLabel');
+const outSaved = document.getElementById('outSaved');
+const outCost = document.getElementById('outCost');
+const outNet = document.getElementById('outNet');
+const outNetYear = document.getElementById('outNetYear');
+
+function fmt(n){ return '$' + Math.round(n).toLocaleString(); }
+
+function updateSim(){
+  const pct = parseFloat(slider.value);
+  slider.style.setProperty('--fillpct', pct + '%');
+  pctLabel.textContent = pct + '%';
+  const saved = EXPOSURE * (pct/100);
+  const cost = saved * 0.25;
+  const net = saved - cost;
+  outSaved.textContent = fmt(saved);
+  outCost.textContent = fmt(cost);
+  outNet.textContent = fmt(net);
+  outNetYear.textContent = fmt(net*12);
+}
+slider.addEventListener('input', updateSim);
+updateSim();
+</script>
+</body>
+</html>
