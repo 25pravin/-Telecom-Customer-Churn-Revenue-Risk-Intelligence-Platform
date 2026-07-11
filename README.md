@@ -8,7 +8,7 @@
 [![SQL](https://img.shields.io/badge/Analytics-SQLite-lightgrey)]()
 [![Dashboard](https://img.shields.io/badge/Dashboard-HTML%2FCSS%2FJS-red)]()
 
-> 📊 **[View the Executive Dashboard](./dashboard/Telecom_Churn_Executive_Dashboard.html)** — a self-contained, decision-ready HTML report built for stakeholders (no SQL/Python needed to read it).
+> 📊 **[View the Executive Dashboard]( [View the Executive Dashboard](https://25pravin.github.io/-Telecom-Customer-Churn-Revenue-Risk-Intelligence-Platform/Telecom_Churn_Executive_Dashboard.html))** — a self-contained, decision-ready HTML report built for stakeholders (no SQL/Python needed to read it).
 > 📓 **[View the Full Analysis Notebook](./notebooks/Telecom_Churn_Revenue_Intelligence.html)** — the complete SQL → EDA → feature engineering → modeling → SHAP → segmentation → simulator pipeline.
 
 ---
