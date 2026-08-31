@@ -151,16 +151,7 @@ Three models were trained and compared on a stratified 80/20 train-test split (5
 | Random Forest | 89.3% | 86.3% | 71.0% | 0.779 | 0.947 |
 | **XGBoost (selected)** | **91.8%** | **81.5%** | **89.4%** | **0.852** | **0.974** |
 
-**Test-set classification report** (1,409 held-out customers):
 
-| Outcome | Precision | Recall | F1 | Customers |
-|---|---|---|---|---|
-| Stayed | 96% | 91% | 0.94 | 1,035 |
-| Churned | 79% | 89% | 0.84 | 374 |
-
-In practice: of every 100 customers the model flags as high-risk, roughly **79 genuinely churn**, and it catches **89% of all actual churners**. Feature importance and individual risk scores were explained using **SHAP**.
-
----
 
 ## 💰 Retention ROI Simulator
 
